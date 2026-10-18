@@ -21,7 +21,9 @@
   home.stateVersion = "26.05";
   home.packages = with pkgs; [
     adw-gtk3
+    bitwarden-desktop
     just
+    unityhub
   ];
 
   programs.git = {

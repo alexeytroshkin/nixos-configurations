@@ -14,9 +14,9 @@
 
   inputs = {
     dank-greeter.inputs.nixpkgs.follows = "nixpkgs";
-    dank-greeter.url = "github:AvengeMedia/dank-greeter";
+    dank-greeter.url = "github:duxlabs-dev/dux-greeter";
     dms.inputs.nixpkgs.follows = "nixpkgs";
-    dms.url = "github:AvengeMedia/DankMaterialShell/stable";
+    dms.url = "github:duxlabs-dev/dux-shell/stable";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager";
     llm-agents.url = "github:numtide/llm-agents.nix";

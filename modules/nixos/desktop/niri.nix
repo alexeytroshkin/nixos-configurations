@@ -25,11 +25,18 @@
   environment = {
     # Render the same evaluated output nodes for the login screen and user session.
     # The greeter includes this file without replacing its own baseline config.
-    etc."greetd/niri_overrides.kdl".text = inputs.niri.lib.kdl.serialize.nodes (
-      builtins.filter (
-        node: node.name == "output"
-      ) config.home-manager.users.p47hf1nd3r.programs.niri.config
-    );
+    etc."greetd/niri_overrides.kdl".text =
+      let
+        outputs = pkgs.callPackage inputs.niri.lib.kdl.generator {
+          name = "greeter-outputs.kdl";
+          document = builtins.filter (
+            node: node.name == "output"
+          ) config.home-manager.users.p47hf1nd3r.programs.niri.config;
+        };
+      in
+      ''
+        include "${outputs}"
+      '';
     systemPackages = with pkgs; [
       # Костыли для работы X11 приложений
       xwayland
@@ -61,7 +68,7 @@
       enable = true;
       package = pkgs.niri-unstable;
     };
-    dms-shell = {
+    dux-shell = {
       enable = true;
       package = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
       #----------------------------------------------------------------

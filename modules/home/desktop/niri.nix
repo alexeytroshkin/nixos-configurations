@@ -24,6 +24,9 @@
         background-color = "transparent";
         gaps = lib.mkDefault 4;
         border.width = lib.mkDefault 2;
+        # Keep the previous value explicit: DMS expects a bool, while niri-flake
+        # now defaults to null (inherit the compositor default).
+        border.enable = false;
         focus-ring.width = lib.mkDefault 2;
         preset-column-widths = [
           { proportion = 1. / 3.; }
@@ -68,7 +71,10 @@
           draw-border-with-background = false;
         }
         {
-          matches = [ { app-id = "^com.danklinux.dms$"; } ];
+          matches = [
+            { app-id = "^com\\.danklinux\\.dms$"; }
+            { app-id = "^dev\\.duxlabs\\.shell$"; }
+          ];
           open-floating = true;
         }
         # Открывать окна относящиеся к DMS как "плавающие" по умолчанию

@@ -7,7 +7,7 @@ compositor include is `dms/colors.kdl`.
 ## Sources
 
 - `modules/home/desktop/niri.nix`: shared input, layout, cursor and rules.
-- `hosts/andromeda/modules/niri.nix`: laptop layout and existing blur/opacity.
+- `hosts/andromeda/modules/niri.nix`: laptop layout, corner rounding and blur.
 - `hosts/andromeda/modules/niri-keybinds.nix`: all 132 existing laptop shortcuts.
 - `modules/home/desktop/niri-keybinds.nix`: Hydra's existing baseline shortcuts.
 - `hosts/<host>/monitor.nix`: monitor identities, modes, scales and layout.

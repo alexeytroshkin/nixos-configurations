@@ -14,7 +14,7 @@
       passes = 5;
       offset = 5.0;
     };
-    # Preserve the laptop's existing rounding, transparency and background blur.
+    # Preserve the laptop's existing rounding and background blur.
     window-rules = lib.mkAfter [
       {
         geometry-corner-radius = {
@@ -35,7 +35,6 @@
           { app-id = "org.keepassxc.KeePassXC"; }
           { app-id = "Throne"; }
         ];
-        opacity = 0.875;
         background-effect.blur = true;
       }
     ];

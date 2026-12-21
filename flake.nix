@@ -34,7 +34,6 @@
 
   outputs =
     inputs@{
-      self,
       home-manager,
       nixpkgs,
       nixos-hardware,
@@ -42,8 +41,6 @@
       ...
     }:
     {
-      overlays.unityhub = import ./overlays/unityhub.nix;
-
       nixosConfigurations = {
         hydra = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
@@ -52,7 +49,6 @@
             ./hosts/hydra/configuration.nix
             home-manager.nixosModules.home-manager
             {
-              nixpkgs.overlays = [ self.overlays.unityhub ];
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.users.p47hf1nd3r = import ./hosts/hydra/home.nix;
@@ -67,7 +63,6 @@
             ./hosts/andromeda/configuration.nix
             home-manager.nixosModules.home-manager
             {
-              nixpkgs.overlays = [ self.overlays.unityhub ];
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.users.p47hf1nd3r = import ./hosts/andromeda/home.nix;

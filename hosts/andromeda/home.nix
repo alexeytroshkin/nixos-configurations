@@ -37,11 +37,6 @@ in
     adw-gtk3
     beekeeper-studio
     bitwarden-desktop
-    (blender.override {
-      config.cudaSupport = true;
-      config.rocmSupport = false;
-    })
-    blockbench
     cursor-cli
     just
     larksuite
@@ -50,14 +45,11 @@ in
     slack
     sops
     telegram-desktop
-    unityhub
     yandex-music
 
     inputs.llm-agents.packages.${system}.but
     inputs.llm-agents.packages.${system}.chatgpt
     inputs.llm-agents.packages.${system}.gitbutler
-    inputs.llm-agents.packages.${system}.gitnexus
-    inputs.llm-agents.packages.${system}.zcode
     inputs.llm-agents.packages.${system}.codex
   ];
 
@@ -136,10 +128,6 @@ in
   };
 
   programs.numbat = {
-    enable = true;
-  };
-
-  programs.claude-code = {
     enable = true;
   };
 }

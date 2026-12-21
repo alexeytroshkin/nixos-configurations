@@ -23,7 +23,6 @@
     adw-gtk3
     bitwarden-desktop
     just
-    unityhub
   ];
 
   programs.git = {

@@ -130,6 +130,8 @@
   };
 
   services = {
+    tailscale.enable = true;
+
     # Отключаем какие либо действия при закрытии крышки лэптопа
     logind = {
       settings.Login = {

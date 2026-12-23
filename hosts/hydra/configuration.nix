@@ -6,8 +6,8 @@
     ./hardware-configuration.nix
     ./modules/nvidia.nix
     ./modules/windows-disk.nix
-    ../../modules/nixos/desktop/niri.nix
-    ../../modules/nixos/virtualisation/podman.nix
+    inputs.common.nixosModules.niri
+    inputs.common.nixosModules.podman
   ];
 
   boot.loader = {

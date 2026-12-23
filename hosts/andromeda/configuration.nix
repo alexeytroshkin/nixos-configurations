@@ -14,9 +14,9 @@
     inputs.niri.nixosModules.niri
     inputs.dank-greeter.nixosModules.default
     ./hardware-configuration.nix
-    ../../modules/nixos/desktop/niri.nix
+    inputs.common.nixosModules.niri
     ./modules/monitor-policy.nix
-    ../../modules/nixos/virtualisation/podman.nix
+    inputs.common.nixosModules.podman
   ];
 
   boot = {
@@ -86,21 +86,12 @@
     };
   };
 
-  nixpkgs = {
-    config = {
-      allowUnfree = true;
-      permittedInsecurePackages = [
-        # Для bitwarden-desktop
-        "electron-39.8.10"
-        "beekeeper-studio-6.1.1"
-      ];
-    };
-  };
+  nixpkgs.config.allowUnfree = true;
 
   environment = {
     systemPackages = with pkgs; [
       git
-      inputs.nix-alien.packages.${system}.nix-alien
+      inputs.nix-alien.packages.${pkgs.stdenv.hostPlatform.system}.nix-alien
       neovim
       nixd
       nixfmt-rs

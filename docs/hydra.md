@@ -116,7 +116,7 @@ NIX_SSHOPTS="-i $HOME/.ssh/hydra-p47hf1nd3r" just rebuild switch hydra 192.168.8
 Build, inspect activation, then stage the new kernel and driver for a reboot:
 
 ```sh
-nix build --no-update-lock-file --no-link path:.#nixosConfigurations.hydra.config.system.build.toplevel
+just build hydra
 just rebuild dry-activate hydra 192.168.8.129
 just rebuild boot hydra 192.168.8.129
 ```

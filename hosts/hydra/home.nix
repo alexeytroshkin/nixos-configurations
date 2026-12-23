@@ -8,12 +8,12 @@
   imports = [
     inputs.dms.homeModules.dank-material-shell
     inputs.dms.homeModules.niri
-    ../../modules/home/desktop/niri.nix
-    ../../modules/home/desktop/niri-keybinds.nix
-    ../../modules/home/xdg
-    ../../modules/home/shell.nix
-    ../../modules/home/terminal.nix
-    ../../modules/home/obsidian
+    inputs.common.homeModules.niri
+    inputs.common.homeModules.niri-keybinds
+    inputs.common.homeModules.xdg
+    inputs.common.homeModules.shell
+    inputs.common.homeModules.terminal
+    inputs.common.homeModules.obsidian
   ];
 
   home.username = "p47hf1nd3r";

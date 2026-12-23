@@ -1,40 +1,86 @@
 # NixOS configurations
 
-One locked flake defines Andromeda (laptop), Hydra (desktop), and Corvus
-(Raspberry Pi). Home Manager runs as part of the NixOS configuration.
+Each host has an independent flake and lock file. Andromeda (laptop) and
+Hydra (desktop) track `nixos-unstable` and integrate Home Manager. Corvus
+(Raspberry Pi 4) tracks `nixos-26.11`.
 
 ```text
-hosts/<host>/configuration.nix       Host-specific system configuration
+hosts/<host>/flake.nix              Host inputs and nixosConfigurations.<host>
+hosts/<host>/flake.lock             Revisions pinned for this host
+hosts/<host>/configuration.nix      Host-specific system configuration
 hosts/<host>/hardware-configuration.nix
-hosts/<host>/home.nix                Host-specific Home Manager configuration
+hosts/<host>/home.nix               Host-specific Home Manager configuration
+modules/flake.nix                   Shared module and package exports
 modules/nixos/                      Reusable NixOS modules
 modules/home/                       Reusable Home Manager modules and helpers
-modules/home/obsidian/vaults/        Explicitly selected vault configurations
+modules/home/obsidian/vaults/       Explicitly selected vault configurations
 ```
 
-Hosts import only the capabilities they need. Reusable application modules do
-not select machine-specific data directories. For example, Andromeda imports
-the Obsidian application and Expansion vault modules and sets the Spectrum
-vault path in its `home.nix`. Hydra imports only the application for now.
+## Update and build one host
 
-The shared Niri modules contain our settings. Hosts also import upstream Niri,
-dank-greeter, and DMS modules explicitly so their import order remains stable.
-
-Build without activating:
+Run the recipes from this repository. Only `update` changes the selected
+lock file. Specify input names to limit an update.
 
 ```sh
-nix build --no-update-lock-file --no-link path:.#nixosConfigurations.hydra.config.system.build.toplevel
+just update andromeda
+just update hydra nixpkgs
+just check hydra
+just build hydra
 ```
 
-Deploy through SSH, with an optional address distinct from the flake name:
+`check` evaluates the configuration. `build` builds it without activation.
+Both workstations build locally, so Hydra can be off. For deployment, supply
+the hostname and optionally a different SSH address.
 
 ```sh
 just rebuild dry-activate hydra 192.168.8.129
 just rebuild boot hydra 192.168.8.129
 ```
 
-The recipe uses the locked nixpkgs input and a path flake, so newly created
-files can be evaluated before committing them. It does not update inputs.
-
 See [Hydra setup and storage constraints](docs/hydra.md) before deploying to
-the desktop. `AGENTS.md` records the Windows disk boundary for future work.
+the desktop. `AGENTS.md` records the Windows disk boundary.
+
+## Develop shared modules
+
+Every host pins `common` to a GitHub revision of this repository with
+`?dir=modules`. Hosts select the exports they need, including any
+machine-specific vaults. Local edits under `hosts/<host>/` always apply.
+To test unpublished changes under `modules/`, use the recipes that pass
+`--override-input common path:./modules` without changing the lock file.
+
+```sh
+just check-local andromeda
+just build-local andromeda
+just rebuild-local dry-activate andromeda
+```
+
+Once tested, publish the shared changes to `main`. Run
+`just update andromeda common` and review the resulting host lock file.
+Repeat for each host when ready. This also applies to encrypted files
+edited with `just sops` under `modules/`.
+
+## Corvus
+
+Corvus keeps the Raspberry Pi 4 hardware module and extlinux. The BCM2711
+kernel comes from `nixos-raspberrypi`, whose own nixpkgs pin matches its
+Cachix builds. Keep that pin independent of the host's stable nixpkgs.
+
+```sh
+just update corvus nixpkgs
+just check corvus
+just check-kernel
+just rebuild dry-build corvus
+just build corvus
+just rebuild boot corvus
+```
+
+Use `just update corvus nixos-raspberrypi` to update the kernel separately.
+After a kernel update, `just check-kernel` verifies signed cache entries for
+both the kernel and its modules. If either is missing, keep the previous
+kernel pin to avoid compiling it.
+
+The checks run locally. Corvus builds and deploys over SSH on the Pi itself,
+including with `-local` recipes. The recipes pass the cache URL and key for
+the first build. Subsequent generations also configure Cachix on Corvus.
+Keep a working boot generation available until the new kernel has booted
+and networking and storage have been verified.

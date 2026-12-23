@@ -9,14 +9,17 @@
 {
   imports = [
     inputs.nixos-hardware.nixosModules.raspberry-pi-4
+    inputs.nixos-raspberrypi.nixosModules.trusted-nix-caches
     inputs.sops-nix.nixosModules.sops
     ./hardware-configuration.nix
     ./modules/networking.nix
     ./modules/services.nix
-    ../../modules/nixos/sops
+    inputs.common.nixosModules.sops
   ];
 
   boot = {
+    kernelPackages = inputs.nixos-raspberrypi.packages.aarch64-linux.linuxPackages_rpi4;
+
     loader = {
       # Use the extlinux boot loader. (NixOS wants to enable GRUB by default)
       grub.enable = false;

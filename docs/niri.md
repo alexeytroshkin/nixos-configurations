@@ -66,15 +66,15 @@ systemctl --user start andromeda-monitor-policy
 
 ## Validation and deployment
 
-Use `path:.` to include new files before committing, and preserve the lock:
+Test the local shared modules without changing either host lock file.
 
 ```sh
-nix build --offline --no-update-lock-file --no-link path:.#nixosConfigurations.andromeda.config.system.build.toplevel
-nix build --offline --no-update-lock-file --no-link path:.#nixosConfigurations.hydra.config.system.build.toplevel
+just build-local andromeda
+just build-local hydra
 niri validate
 ```
 
-Offline builds require cached dependencies. Niri reloads config changes without
-restarting the graphical session. Greeter changes apply at its next start; do not
-restart greetd during a logged-in session just to apply compositor settings.
+Use `just build <host>` to test the pinned GitHub modules instead.
+Niri reloads changes without restarting the graphical session. Greeter changes
+apply at its next start. Avoid restarting greetd during a logged-in session.
 Build and validate Hydra locally while it is off; deploy and verify after startup.

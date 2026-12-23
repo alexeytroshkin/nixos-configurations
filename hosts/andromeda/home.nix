@@ -1,22 +1,21 @@
 { pkgs, inputs, ... }:
 let
   system = pkgs.stdenv.hostPlatform.system;
-  larksuite = pkgs.callPackage ../../modules/home/larksuite { };
-  larksuite-cli = pkgs.callPackage ../../modules/home/larksuite-cli { };
+  inherit (inputs.common.lib.larksuitePackages pkgs) larksuite larksuite-cli;
 in
 {
   imports = [
     inputs.dms.homeModules.dank-material-shell
     inputs.dms.homeModules.niri
     inputs.zen-browser.homeModules.beta
-    ../../modules/home/desktop/niri.nix
+    inputs.common.homeModules.niri
     ./modules/niri.nix
-    ../../modules/home/shell.nix
-    ../../modules/home/terminal.nix
-    ../../modules/home/xdg
-    ../../modules/home/vscode
-    ../../modules/home/obsidian
-    ../../modules/home/obsidian/vaults/expansion.nix
+    inputs.common.homeModules.shell
+    inputs.common.homeModules.terminal
+    inputs.common.homeModules.xdg
+    inputs.common.homeModules.vscode
+    inputs.common.homeModules.obsidian
+    inputs.common.homeModules.obsidian-expansion
   ];
 
   programs.obsidian.vaults.spectrum.target = "./Workspaces/spectrum/docs";

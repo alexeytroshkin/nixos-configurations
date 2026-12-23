@@ -15,7 +15,7 @@
     templates = {
       "networkmanager_env" = {
         content = ''
-          GL-MT6000-9b8-5G=${config.sops.placeholder.wifi_psk}
+          WIFI_PSK=${config.sops.placeholder.wifi_psk}
         '';
         owner = "root";
       };

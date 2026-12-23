@@ -13,6 +13,8 @@
         skip-at-startup = true;
       };
       input = {
+        # Keep Niri's defaults instead of enabling tap and natural scrolling.
+        touchpad = null;
         keyboard = {
           xkb = {
             layout = "us, ru";

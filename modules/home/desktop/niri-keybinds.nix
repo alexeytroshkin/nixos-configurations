@@ -83,7 +83,7 @@ in
       lib.concatMap (index: [
         {
           name = "Mod+${toString index}";
-          value.action = actions.focus-workspace index;
+          value.action.focus-workspace = index;
         }
         {
           name = "Mod+Shift+${toString index}";

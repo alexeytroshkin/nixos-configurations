@@ -1,9 +1,32 @@
-{ ... }:
+{ config, ... }:
 
+let
+  tailnet = "trex-alpheratz.ts.net";
+  serve = "${config.services.tailscale.package}/bin/tailscale serve";
+  vaultwardenPort = toString config.services.vaultwarden.config.ROCKET_PORT;
+  beszelPort = toString config.services.beszel.hub.port;
+in
 {
-  security.acme = {
-    acceptTerms = true;
-    defaults.email = "alextroshkin@outlook.com";
+  # В CLI можно независимо задать HTTPS для клиентов и HTTP для локальных приложений.
+  systemd.services.tailscale-web-services = {
+    description = "Publish Vaultwarden and Beszel via Tailscale Services";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "tailscaled.service" ];
+    after = [ "tailscaled.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      Restart = "on-failure";
+      RestartSec = "15s";
+      ExecStart = [
+        "${serve} --service=svc:vaultwarden --https=443 http://127.0.0.1:${vaultwardenPort}"
+        "${serve} --service=svc:beszel --https=443 http://127.0.0.1:${beszelPort}"
+      ];
+      ExecStop = [
+        "${serve} --service=svc:vaultwarden --https=443 off"
+        "${serve} --service=svc:beszel --https=443 off"
+      ];
+    };
   };
 
   # Бан за перебор паролей на странице входа в vaultwarden
@@ -35,23 +58,15 @@
             journalmatch = "_SYSTEMD_UNIT=vaultwarden.service";
           };
         };
-        nginx-botsearch = {
-          settings = {
-            enabled = true;
-            port = "http,https";
-            filter = "nginx-botsearch";
-            backend = "systemd";
-            journalmatch = "_SYSTEMD_UNIT=nginx.service";
-          };
-        };
       };
     };
 
     beszel = {
       hub = {
         enable = true;
-        host = "0.0.0.0";
+        host = "127.0.0.1";
         port = 8090;
+        environment.APP_URL = "https://beszel.${tailnet}";
       };
       agent = {
         enable = true;
@@ -64,33 +79,13 @@
     vaultwarden = {
       enable = true;
       config = {
-        DOMAIN = "https://vaultwarden.p47hf1nd3r.xyz";
+        DOMAIN = "https://vaultwarden.${tailnet}";
+        IP_HEADER = "X-Forwarded-For";
         SIGNUPS_ALLOWED = false;
         ROCKET_ADDRESS = "127.0.0.1";
         ROCKET_PORT = 8222;
       };
       backupDir = "/mnt/backup/vaultwarden";
-    };
-
-    nginx = {
-      enable = true;
-      recommendedProxySettings = true;
-      recommendedTlsSettings = true;
-      # Пишем логи в systemd journal что бы fail2ban мог с ними работать
-      commonHttpConfig = ''
-        access_log syslog:server=unix:/dev/log;
-        error_log syslog:server=unix:/dev/log error;
-      '';
-
-      virtualHosts."vaultwarden.p47hf1nd3r.xyz" = {
-        enableACME = true;
-        forceSSL = true;
-        locations."/" = {
-          proxyPass = "http://127.0.0.1:8222";
-          # Добавлено для корректной работы пуш-уведомлений в приложениях Bitwarden/Vaultwarden
-          proxyWebsockets = true;
-        };
-      };
     };
   };
 }

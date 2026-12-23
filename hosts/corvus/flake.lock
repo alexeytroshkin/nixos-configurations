@@ -19,11 +19,11 @@
     "common": {
       "locked": {
         "dir": "modules",
-        "lastModified": 1798017221,
-        "narHash": "sha256-/MvROllmzk3whk8yVlDRIwWECV3EIKBz65ZeeTuM0vs=",
+        "lastModified": 1798028409,
+        "narHash": "sha256-6wI9GG7IZNZ8GhUJFHjpJUL6gGL7pMsb5sumeseb814=",
         "owner": "alexeytroshkin",
         "repo": "nixos-configurations",
-        "rev": "b08d9a12928c8953cdcf963fc9f4958cb8977722",
+        "rev": "ed2f118aa86492f64acaef1f7d48de8529793ead",
         "type": "github"
       },
       "original": {
